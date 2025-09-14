@@ -54,7 +54,7 @@ def generate_image(model_id, prompt, device, torch_dtype, output_path):
         processing_time = time.time() - start_time
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] finished generating image! Saved to {output_path} in {processing_time:.2f}s')
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] changing output_path {output_path}')
-        output_path = f'/usr/src/app/image/{output_path}'
+        output_path = f'/image/{output_path}'
         # output_path = f'/image/{output_path}'
         # output_path = f'{output_path}'
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] output_path changed! ->  {output_path}')

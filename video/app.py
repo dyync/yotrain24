@@ -100,7 +100,7 @@ def generate_video(model_id, input_image_path, device, torch_dtype, variant,
         
         processing_time = time.time() - start_time
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_video] finished generating video! Saved to {output_path} in {processing_time:.2f}s')
-        output_path = f'/usr/src/app/video/{output_path}'
+        output_path = f'/video/{output_path}'
         return {
             "output_path": output_path,
             "processing_time": f"{processing_time:.2f}s",
@@ -137,7 +137,6 @@ async def get_video(video_name: str):
     Serve generated MP4 videos.
     Example: /videos/output_svd.mp4
     """
-    # video_path = f"/usr/src/app/videos/{video_name}"  # Updated path
     video_path = f"{video_name}"  # Updated path
     if not os.path.exists(video_path):
         raise HTTPException(status_code=404, detail="Video not found")
