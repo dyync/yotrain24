@@ -1298,6 +1298,7 @@ def video_generate(video_image,video_input_prompt,video_model,video_device,video
 
 
 
+
 def network_to_pd():       
     rows = []
     try:
@@ -1852,22 +1853,21 @@ def llm_prompt(*params):
         logging.info(f'[llm_prompt] >> got params: {params} ')
 
 
+        try:
+            response = requests.post(VLLM_URL, json={
+                "method": "status"
+            }, timeout=600)
+        except requests.RequestException as e:
+            print(f'[llm_prompt] >> request to VLLM_URL failed: {e}')
+            logging.info(f'[llm_prompt] >> request to VLLM_URL failed: {e}')
 
 
-
-        response = requests.post(VLLM_URL, json={
-            "method": "status"
-        }, timeout=600)
-
-        print(f'[llm_prompt] response: {response} ...')
-        logging.info(f'[llm_prompt] response: {response} ...')
-
-        if response.status_code == 200:          
+        if response and response.status_code == 200:       
             print(f'[llm_prompt] >> got response == 200 ... {response}')
             logging.info(f'[llm_prompt] >> got response == 200 ... {response}')
         else:
-            print(f'[llm_prompt] >> got response != 200 ... {response}')
-            logging.info(f'[llm_prompt] >> got response != 200 ... {response}')
+            print(f'[llm_prompt] >> got response != 200 ... starting ...')
+            logging.info(f'[llm_prompt] >> got response != 200 ... starting ...')
             vllm_start_response = requests.post(BACKEND_URL, json={
                 "method":"start",
                 "model":"container_vllm_xoo"
@@ -1875,7 +1875,7 @@ def llm_prompt(*params):
 
             print(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
             logging.info(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-
+            time.sleep(10)
             response = requests.post(VLLM_URL, json={
                 "method": "status"
             }, timeout=600)
@@ -1888,8 +1888,6 @@ def llm_prompt(*params):
                 print(f'[llm_prompt] >> got response == 200 ... {response}')
                 logging.info(f'[llm_prompt] >> got response == 200 ... {response}')
             else:
-                print(f'[llm_prompt] >> got response != 200 ... {response}')
-                logging.info(f'[llm_prompt] >> got response != 200 ... {response}')
                 vllm_start_response = requests.post(BACKEND_URL, json={
                     "method":"start",
                     "model":"container_vllm_xoo"
@@ -1897,7 +1895,7 @@ def llm_prompt(*params):
 
                 print(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
                 logging.info(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-
+                time.sleep(20)
                 response = requests.post(VLLM_URL, json={
                     "method": "status"
                 }, timeout=600)
@@ -2418,35 +2416,29 @@ def create_app():
                                             
             with gr.TabItem("Video", id=3):
 
-                with gr.Row(visible=False) as row_video_out:
+
+
+
+
+                with gr.Row(visible=True) as row_video_out:
                     video_output = gr.Video(value=f'{VIDEO_DEFAULT}', label="Video", show_label=False)
+                    video_output_path = gr.Textbox(visible=False)
 
 
-
-                
-                with gr.Row(visible=False) as row_video_image_out:
+                with gr.Row(visible=True) as row_video_prompt:
+                    video_input_toggle=gr.Radio(["prompt", "upload"], value="prompt", label="Select input", info="Generate a new image from a prompt or upload an existing one")
+                with gr.Row(visible=True) as row_video_image_out:
                     video_image_output = gr.Image(value=f'{IMAGE_DEFAULT}', label="Image", show_label=False, type="filepath")
                     video_image_output_path = gr.Textbox(visible=False)
-                
-
-
-                with gr.Row() as row_video_input_path:
-                    video_input_path = gr.Textbox(visible=False)
-
-
-
-
-                with gr.Row(visible=False) as row_video_output_path:
-                    video_output_path = gr.Textbox()
-                
                 with gr.Row(visible=True) as row_video_input:
                     video_input_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Text prompt", show_label=True, visible=True, lines=2)
 
                     video_input_upload = gr.Image(label="Image prompt", type="filepath", visible=False)
 
-                with gr.Row(visible=True) as row_video_prompt:
-                    video_input_toggle=gr.Radio(["prompt", "upload"], value="prompt", label="Select input", info="Generate a new image from a prompt or upload an existing one")
-                
+
+                with gr.Row() as row_video_input_path:
+                    video_input_path = gr.Textbox(visible=True)
+
                 with gr.Row() as row_video_generate:
                     btn_video_generate = gr.Button("Video generate")
 
@@ -2560,14 +2552,6 @@ def create_app():
         # )
 
         btn_video_generate.click(
-            lambda: gr.update(visible=False), 
-            None, 
-            row_video_input
-        ).then(
-            lambda: gr.update(visible=True), 
-            None, 
-            row_video_image_out
-        ).then(
             get_video_image_path,
             video_image_output,
             video_image_output_path
@@ -2576,32 +2560,13 @@ def create_app():
             [video_input_toggle,video_input_prompt,video_input_upload,video_image_model,video_image_device,video_image_compute_type],
             [video_image_output,video_image_output_path]
         ).then(
-            lambda: gr.update(visible=True), 
-            None, 
-            row_video_output_path
-       
-        ).then(
             video_generate,
             [video_image_output_path,video_input_prompt,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
-            [video_output,row_video_output_path]
-        ).then(
-            lambda: gr.update(visible=False), 
-            None, 
-            row_video_output_path
-       
-        ).then(
-            lambda: gr.update(visible=False), 
-            None, 
-            row_video_image_out
-       
+            [video_output,video_output_path]
         ).then(
             lambda: gr.update(visible=True), 
             None, 
             row_video_out
-        ).then(
-            lambda: gr.update(visible=True), 
-            None, 
-            row_video_input
         )
 
         # aaaa
