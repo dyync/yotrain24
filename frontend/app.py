@@ -1855,9 +1855,6 @@ def llm_prompt(*params):
 
 
 
-        print(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-        logging.info(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-
         response = requests.post(VLLM_URL, json={
             "method": "status"
         }, timeout=600)
@@ -1875,6 +1872,9 @@ def llm_prompt(*params):
                 "method":"start",
                 "model":"container_vllm_xoo"
             }, timeout=60)
+
+            print(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
+            logging.info(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
 
             response = requests.post(VLLM_URL, json={
                 "method": "status"
@@ -1894,6 +1894,9 @@ def llm_prompt(*params):
                     "method":"start",
                     "model":"container_vllm_xoo"
                 }, timeout=60)
+
+                print(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
+                logging.info(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
 
                 response = requests.post(VLLM_URL, json={
                     "method": "status"
